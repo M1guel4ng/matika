@@ -10,6 +10,7 @@ import 'package:matika/screens/exercise_session_screen.dart';
 import 'package:matika/screens/home_tab.dart';
 import 'package:matika/screens/login_screen.dart';
 import 'package:matika/screens/profile_tab.dart';
+import 'package:matika/screens/schedule_tab.dart';
 import 'package:matika/screens/topics_tab.dart';
 import 'package:matika/theme/matika_theme.dart';
 import 'package:matika/widgets/matika_bird_logo.dart';
@@ -185,6 +186,14 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                       _launchSession(mode: SessionMode.finalExam);
                     },
                   ),
+                  ListTile(
+                    leading: const Icon(Icons.event_available_outlined),
+                    title: const Text('Programar sesiones'),
+                    onTap: () {
+                      Navigator.pop(context);
+                      setState(() => _currentTab = 4);
+                    },
+                  ),
                   const Spacer(),
                   const Divider(),
                   ListTile(
@@ -228,6 +237,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                 onLaunchMode: (SessionMode mode) => _launchSession(mode: mode),
               ),
               ProfileTab(appState: widget.appState, onLogout: _handleLogout),
+              const ScheduleTab(),
             ],
           ),
           bottomNavigationBar: MatikaBottomNavBar(

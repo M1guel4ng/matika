@@ -57,3 +57,7 @@ de forma idempotente la cuenta de Miguel y registra las peticiones HTTP del back
 en la salida estándar, incluyendo método, ruta, código de respuesta y duración, sin
 registrar cuerpos de petición ni credenciales.
 
+Para los pasos de instalación desde Windows, las credenciales de demostración, el
+manual de usuario y los casos de estudio, consulta la
+[documentación del proyecto](../docs/manual-instalacion.md).
+
