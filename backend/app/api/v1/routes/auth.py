@@ -33,7 +33,8 @@ def _init_user_topic_progress(db: Session, usuario_id: int) -> None:
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenResponse:
-    existing = db.scalar(select(Usuario).where(Usuario.correo == payload.correo))
+    normalized_email = payload.correo.strip().lower()
+    existing = db.scalar(select(Usuario).where(Usuario.correo == normalized_email))
     if existing is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -41,8 +42,8 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenRe
         )
 
     usuario = Usuario(
-        nombre=payload.nombre,
-        correo=payload.correo,
+        nombre=payload.nombre.strip(),
+        correo=normalized_email,
         password_hash=hash_password(payload.password),
         rol="estudiante",
         nivel_partida=payload.nivel_partida,
@@ -60,8 +61,9 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenRe
 
 @router.post("/login", response_model=TokenResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    normalized_email = payload.correo.strip().lower()
     usuario = db.scalar(
-        select(Usuario).where(Usuario.correo == payload.correo, Usuario.activo.is_(True))
+        select(Usuario).where(Usuario.correo == normalized_email, Usuario.activo.is_(True))
     )
     if (
         usuario is None
@@ -82,8 +84,9 @@ def login_oauth_form(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ) -> TokenResponse:
+    normalized_email = form_data.username.strip().lower()
     usuario = db.scalar(
-        select(Usuario).where(Usuario.correo == form_data.username, Usuario.activo.is_(True))
+        select(Usuario).where(Usuario.correo == normalized_email, Usuario.activo.is_(True))
     )
     if (
         usuario is None

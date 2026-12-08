@@ -5,14 +5,9 @@ import 'package:matika/widgets/matika_wordmark.dart';
 
 /// Barra superior azul presente en Inicio, Temas y vistas principales.
 class MatikaTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const MatikaTopBar({
-    super.key,
-    required this.onMenuTap,
-    required this.onNotificationsTap,
-  });
+  const MatikaTopBar({super.key, required this.onMenuTap});
 
   final VoidCallback onMenuTap;
-  final VoidCallback onNotificationsTap;
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
@@ -27,11 +22,7 @@ class MatikaTopBar extends StatelessWidget implements PreferredSizeWidget {
       leading: IconButton(
         onPressed: onMenuTap,
         tooltip: 'Menú',
-        icon: const Icon(
-          Icons.menu,
-          color: Colors.black87,
-          size: 28,
-        ),
+        icon: const Icon(Icons.menu, color: Colors.black87, size: 28),
       ),
       title: const Row(
         mainAxisSize: MainAxisSize.min,
@@ -41,18 +32,6 @@ class MatikaTopBar extends StatelessWidget implements PreferredSizeWidget {
           MatikaBirdLogo(size: 34),
         ],
       ),
-      actions: <Widget>[
-        IconButton(
-          onPressed: onNotificationsTap,
-          tooltip: 'Notificaciones',
-          icon: const Icon(
-            Icons.notifications,
-            color: Color(0xFF1E293B),
-            size: 24,
-          ),
-        ),
-        const SizedBox(width: 4),
-      ],
     );
   }
 }

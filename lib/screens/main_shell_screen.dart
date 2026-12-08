@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:matika/data/mock_matika_data.dart';
 import 'package:matika/models/math_models.dart';
+import 'package:matika/providers/auth_provider.dart';
 import 'package:matika/screens/challenges_tab.dart';
 import 'package:matika/screens/exercise_session_screen.dart';
 import 'package:matika/screens/home_tab.dart';
+import 'package:matika/screens/login_screen.dart';
 import 'package:matika/screens/profile_tab.dart';
 import 'package:matika/screens/topics_tab.dart';
 import 'package:matika/theme/matika_theme.dart';
@@ -16,19 +19,16 @@ import 'package:matika/widgets/matika_wordmark.dart';
 import 'package:matika/widgets/quick_action_menu.dart';
 
 /// Contenedor principal con barra superior, navegación inferior y menú rápido "+".
-class MainShellScreen extends StatefulWidget {
-  const MainShellScreen({
-    super.key,
-    required this.appState,
-  });
+class MainShellScreen extends ConsumerStatefulWidget {
+  const MainShellScreen({super.key, required this.appState});
 
   final MatikaAppState appState;
 
   @override
-  State<MainShellScreen> createState() => _MainShellScreenState();
+  ConsumerState<MainShellScreen> createState() => _MainShellScreenState();
 }
 
-class _MainShellScreenState extends State<MainShellScreen> {
+class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int _currentTab = 0;
   int _nextSessionSeconds = 205; // 03:25 como en el diseño inicial
@@ -65,10 +65,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     return '$mm:$ss';
   }
 
-  void _launchSession({
-    required SessionMode mode,
-    MathTopic? topic,
-  }) {
+  void _launchSession({required SessionMode mode, MathTopic? topic}) {
     final List<MathExercise> exercises = MockMatikaData.buildSessionExercises(
       mode: mode,
       topicId: topic?.id,
@@ -113,25 +110,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
     }
   }
 
-  void _showNotifications() {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: const Text('Notificaciones'),
-          content: Text(
-            '¡Hola ${widget.appState.userName}! Tienes una racha de '
-            '${widget.appState.streakDays} día(s) 🔥. Completa una sesión de '
-            '5 ejercicios para subir tu nivel.',
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Entendido'),
-            ),
-          ],
-        );
-      },
+  void _handleLogout() {
+    ref.read(authProvider.notifier).logout();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+      (_) => false,
     );
   }
 
@@ -145,7 +128,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
           backgroundColor: MatikaColors.homeBackground,
           appBar: MatikaTopBar(
             onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
-            onNotificationsTap: _showNotifications,
           ),
           drawer: Drawer(
             child: SafeArea(
@@ -203,6 +185,25 @@ class _MainShellScreenState extends State<MainShellScreen> {
                       _launchSession(mode: SessionMode.finalExam);
                     },
                   ),
+                  const Spacer(),
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(
+                      Icons.logout,
+                      color: MatikaColors.wrongRed,
+                    ),
+                    title: const Text(
+                      'Cerrar sesión',
+                      style: TextStyle(
+                        color: MatikaColors.wrongRed,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      _handleLogout();
+                    },
+                  ),
                 ],
               ),
             ),
@@ -213,21 +214,20 @@ class _MainShellScreenState extends State<MainShellScreen> {
               HomeTab(
                 appState: widget.appState,
                 formattedNextSession: _formattedCountdown,
-                onStartSession: () => _launchSession(mode: SessionMode.standard),
+                onStartSession: () =>
+                    _launchSession(mode: SessionMode.standard),
                 onStartChallenge: () =>
                     _launchSession(mode: SessionMode.challenge),
               ),
               TopicsTab(
                 appState: widget.appState,
-                onTopicSelected: (MathTopic topic) => _launchSession(
-                  mode: SessionMode.byTopic,
-                  topic: topic,
-                ),
+                onTopicSelected: (MathTopic topic) =>
+                    _launchSession(mode: SessionMode.byTopic, topic: topic),
               ),
               ChallengesTab(
                 onLaunchMode: (SessionMode mode) => _launchSession(mode: mode),
               ),
-              ProfileTab(appState: widget.appState),
+              ProfileTab(appState: widget.appState, onLogout: _handleLogout),
             ],
           ),
           bottomNavigationBar: MatikaBottomNavBar(

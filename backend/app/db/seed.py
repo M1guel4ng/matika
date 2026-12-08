@@ -13,7 +13,36 @@ from app.models.usuario import Usuario
 
 def seed_database(db: Session) -> None:
     """Carga datos iniciales de forma idempotente (sin duplicar registros)."""
+    miguel = db.scalar(select(Usuario).where(Usuario.correo == "miguel@gmail.com"))
+    if miguel is None:
+        miguel = Usuario(
+            nombre="Miguel",
+            correo="miguel@gmail.com",
+            password_hash=hash_password("12345678"),
+            rol="estudiante",
+            nivel_partida="basico",
+        )
+        db.add(miguel)
+        db.flush()
+
     if db.scalar(select(Modulo.id).limit(1)) is not None:
+        temas = db.scalars(select(Tema).where(Tema.activo.is_(True))).all()
+        for tema in temas:
+            progreso_existente = db.scalar(
+                select(ProgresoTema.id).where(
+                    ProgresoTema.usuario_id == miguel.id,
+                    ProgresoTema.tema_id == tema.id,
+                )
+            )
+            if progreso_existente is None:
+                db.add(
+                    ProgresoTema(
+                        usuario_id=miguel.id,
+                        tema_id=tema.id,
+                        estado="disponible" if tema.prerrequisito_id is None else "bloqueado",
+                    )
+                )
+        db.commit()
         return
 
     # 1. Usuarios iniciales (estudiante demo y administrador)
@@ -153,6 +182,13 @@ def seed_database(db: Session) -> None:
                 usuario_id=estudiante.id,
                 tema_id=tema.id,
                 estado="disponible" if idx < 2 else "bloqueado",
+            )
+        )
+        db.add(
+            ProgresoTema(
+                usuario_id=miguel.id,
+                tema_id=tema.id,
+                estado="disponible" if tema.prerrequisito_id is None else "bloqueado",
             )
         )
 

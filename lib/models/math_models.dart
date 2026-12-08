@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:matika/models/auth_models.dart';
 
 enum TopicIllustrationType {
   arithmetic,
@@ -10,19 +11,9 @@ enum TopicIllustrationType {
   integralCalculus,
 }
 
-enum MathExpressionType {
-  equation,
-  limitFraction,
-  integral,
-}
+enum MathExpressionType { equation, limitFraction, integral }
 
-enum SessionMode {
-  standard,
-  random,
-  challenge,
-  finalExam,
-  byTopic,
-}
+enum SessionMode { standard, random, challenge, finalExam, byTopic }
 
 class MathTopic {
   const MathTopic({
@@ -42,26 +33,26 @@ class MathTopic {
 
 class MathExpressionData {
   const MathExpressionData.equation(this.mainText)
-      : type = MathExpressionType.equation,
-        limitTarget = null,
-        numerator = null,
-        denominator = null,
-        integrand = null;
+    : type = MathExpressionType.equation,
+      limitTarget = null,
+      numerator = null,
+      denominator = null,
+      integrand = null;
 
   const MathExpressionData.limitFraction({
     required this.limitTarget,
     required this.numerator,
     required this.denominator,
-  })  : type = MathExpressionType.limitFraction,
-        mainText = '',
-        integrand = null;
+  }) : type = MathExpressionType.limitFraction,
+       mainText = '',
+       integrand = null;
 
   const MathExpressionData.integral(this.integrand)
-      : type = MathExpressionType.integral,
-        mainText = '',
-        limitTarget = null,
-        numerator = null,
-        denominator = null;
+    : type = MathExpressionType.integral,
+      mainText = '',
+      limitTarget = null,
+      numerator = null,
+      denominator = null;
 
   final MathExpressionType type;
   final String mainText;
@@ -95,14 +86,41 @@ class MathExercise {
   final int xpReward;
 }
 
-/// Estado en memoria (sin base de datos) para simular progreso, racha y nivel.
+/// Estado del estudiante en la app (sincronizado al iniciar sesión).
 class MatikaAppState extends ChangeNotifier {
-  String userName = 'Livia Vaccaro';
-  int streakDays = 1;
-  double levelProgress = 0.85;
-  int totalXp = 170;
+  String userName = 'Estudiante';
+  String userEmail = '';
+  String userRole = 'estudiante';
+  String nivelPartida = 'basico';
+  int streakDays = 0;
+  double levelProgress = 0.0;
+  int totalXp = 0;
   int completedSessions = 0;
   final Set<String> completedExerciseIds = <String>{};
+
+  void syncFromAuthUser(AuthUser user) {
+    userName = user.nombre;
+    userEmail = user.correo ?? '';
+    userRole = user.rol;
+    nivelPartida = user.nivelPartida ?? 'basico';
+    streakDays = user.rachaActual;
+    totalXp = user.xpTotal;
+    levelProgress = ((user.xpTotal % 100) / 100.0).clamp(0.0, 0.99);
+    notifyListeners();
+  }
+
+  void resetSession() {
+    userName = 'Estudiante';
+    userEmail = '';
+    userRole = 'estudiante';
+    nivelPartida = 'basico';
+    streakDays = 0;
+    levelProgress = 0.0;
+    totalXp = 0;
+    completedSessions = 0;
+    completedExerciseIds.clear();
+    notifyListeners();
+  }
 
   String get levelLabel {
     if (completedSessions >= 3 || totalXp >= 350) {

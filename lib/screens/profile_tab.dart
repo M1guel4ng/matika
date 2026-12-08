@@ -3,14 +3,16 @@ import 'package:matika/models/math_models.dart';
 import 'package:matika/theme/matika_theme.dart';
 import 'package:matika/widgets/matika_bird_logo.dart';
 
-/// Pestaña de perfil del estudiante con métricas locales en memoria.
+/// Pestaña de perfil del estudiante autenticado y cierre de sesión.
 class ProfileTab extends StatelessWidget {
   const ProfileTab({
     super.key,
     required this.appState,
+    required this.onLogout,
   });
 
   final MatikaAppState appState;
+  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,16 @@ class ProfileTab extends StatelessWidget {
                           color: MatikaColors.textDark,
                         ),
                       ),
+                      if (appState.userEmail.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          appState.userEmail,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: MatikaColors.textMuted,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 4),
                       Text(
                         'Nivel ${appState.levelLabel} ${appState.levelEmoji}',
@@ -102,28 +114,28 @@ class ProfileTab extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE7F0FF),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: MatikaColors.topBarBlue),
-            ),
-            child: const Row(
-              children: <Widget>[
-                Icon(Icons.info_outline, color: MatikaColors.bottomBarBlue),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Modo sin base de datos: tu progreso se guarda durante la sesión activa de la aplicación.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF1E3A8A),
-                    ),
-                  ),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: onLogout,
+              icon: const Icon(Icons.logout, color: MatikaColors.wrongRed),
+              label: const Text(
+                'CERRAR SESIÓN',
+                style: TextStyle(
+                  color: MatikaColors.wrongRed,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
                 ),
-              ],
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.white,
+                side: const BorderSide(color: MatikaColors.wrongRed, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
             ),
           ),
         ],

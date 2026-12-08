@@ -1,29 +1,29 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:matika/models/math_models.dart';
+import 'package:matika/providers/auth_provider.dart';
+import 'package:matika/screens/login_screen.dart';
 import 'package:matika/screens/main_shell_screen.dart';
 import 'package:matika/theme/matika_theme.dart';
 import 'package:matika/widgets/matika_bird_logo.dart';
 import 'package:matika/widgets/matika_wordmark.dart';
 
-/// Pantalla de bienvenida (Splash) basada en la primera interfaz del diseño.
-class SplashScreen extends StatelessWidget {
-  const SplashScreen({
-    super.key,
-    required this.appState,
-  });
+/// Pantalla de bienvenida (Splash) que dirige al login o al inicio si ya hay sesión.
+class SplashScreen extends ConsumerWidget {
+  const SplashScreen({super.key});
 
-  final MatikaAppState appState;
+  void _onStartPressed(BuildContext context, WidgetRef ref) {
+    final AuthState authState = ref.read(authProvider);
+    final Widget destination = authState.isAuthenticated
+        ? MainShellScreen(appState: ref.read(appStateProvider))
+        : const LoginScreen();
 
-  void _goToHome(BuildContext context) {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => MainShellScreen(appState: appState),
-      ),
+      MaterialPageRoute<void>(builder: (_) => destination),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -52,7 +52,7 @@ class SplashScreen extends StatelessWidget {
                   width: 170,
                   height: 46,
                   child: ElevatedButton(
-                    onPressed: () => _goToHome(context),
+                    onPressed: () => _onStartPressed(context, ref),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: MatikaColors.primaryButtonBlue,
                       foregroundColor: Colors.white,

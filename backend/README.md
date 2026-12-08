@@ -52,7 +52,8 @@ python -m app.db.seed
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Credenciales Seed de Prueba
+Las contraseñas de registro y acceso deben tener al menos 8 caracteres. El seed crea
+de forma idempotente la cuenta de Miguel y registra las peticiones HTTP del backend
+en la salida estándar, incluyendo método, ruta, código de respuesta y duración, sin
+registrar cuerpos de petición ni credenciales.
 
-- **Estudiante**: `livia@matika.app` / `matika123`
-- **Administrador**: `admin@matika.app` / `admin123`

@@ -1,35 +1,30 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:matika/models/math_models.dart';
+import 'package:matika/providers/auth_provider.dart';
 import 'package:matika/screens/splash_screen.dart';
 import 'package:matika/theme/matika_theme.dart';
 
 void main() {
-  runApp(const MatikaApp());
+  runApp(
+    const ProviderScope(
+      child: MatikaApp(),
+    ),
+  );
 }
 
-class MatikaApp extends StatefulWidget {
+class MatikaApp extends ConsumerWidget {
   const MatikaApp({super.key});
 
   @override
-  State<MatikaApp> createState() => _MatikaAppState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Asegura que el estado de la app y autenticación estén inicializados.
+    ref.watch(authProvider);
 
-class _MatikaAppState extends State<MatikaApp> {
-  final MatikaAppState _appState = MatikaAppState();
-
-  @override
-  void dispose() {
-    _appState.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Matika',
       debugShowCheckedModeBanner: false,
       theme: buildMatikaTheme(),
-      home: SplashScreen(appState: _appState),
+      home: const SplashScreen(),
     );
   }
 }

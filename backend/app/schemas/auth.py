@@ -7,13 +7,13 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 class RegisterRequest(BaseModel):
     nombre: str = Field(min_length=2, max_length=120)
     correo: EmailStr
-    password: str = Field(min_length=6, max_length=100)
+    password: str = Field(min_length=8, max_length=100)
     nivel_partida: Literal["basico", "intermedio", "universitario"] = "basico"
 
 
 class LoginRequest(BaseModel):
     correo: EmailStr
-    password: str
+    password: str = Field(min_length=8, max_length=100)
 
 
 class UserOut(BaseModel):

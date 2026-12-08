@@ -1,4 +1,10 @@
+import logging
+
+from sqlalchemy import select
 from fastapi.testclient import TestClient
+
+from app.db.seed import seed_database
+from app.models.usuario import Usuario
 
 
 def _auth_header(client: TestClient, correo: str, password: str) -> dict[str, str]:
@@ -25,6 +31,44 @@ def test_health_and_catalog(client: TestClient) -> None:
     assert len(temas.json()) == 7
 
 
+def test_seeded_miguel_account_and_backend_request_logs(
+    client: TestClient,
+    caplog,
+) -> None:
+    with caplog.at_level(logging.INFO, logger="matika.backend"):
+        too_short = client.post(
+            "/api/v1/auth/login",
+            json={"correo": "miguel@gmail.com", "password": "1234567"},
+        )
+        assert too_short.status_code == 422
+
+        login = client.post(
+            "/api/v1/auth/login",
+            json={"correo": "miguel@gmail.com", "password": "12345678"},
+        )
+
+    assert login.status_code == 200
+    assert "HTTP request method=POST path=/api/v1/auth/login status=422" in caplog.text
+    assert "HTTP request method=POST path=/api/v1/auth/login status=200" in caplog.text
+    assert "12345678" not in caplog.text
+    assert login.json()["usuario"]["correo"] == "miguel@gmail.com"
+
+
+def test_seed_adds_miguel_to_an_already_initialized_database(db_session) -> None:
+    miguel = db_session.scalar(
+        select(Usuario).where(Usuario.correo == "miguel@gmail.com")
+    )
+    assert miguel is not None
+    db_session.delete(miguel)
+    db_session.commit()
+
+    seed_database(db_session)
+
+    assert db_session.scalar(
+        select(Usuario).where(Usuario.correo == "miguel@gmail.com")
+    ) is not None
+
+
 def test_register_session_attempts_finish_and_spaced_repetition(client: TestClient) -> None:
     reg = client.post(
         "/api/v1/auth/register",
@@ -36,7 +80,24 @@ def test_register_session_attempts_finish_and_spaced_repetition(client: TestClie
         },
     )
     assert reg.status_code == 201
-    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+    reg_body = reg.json()
+    assert "password_hash" not in reg_body["usuario"]
+    assert "password" not in reg_body["usuario"]
+
+    # Login con contraseña incorrecta debe fallar con 401
+    bad_login = client.post(
+        "/api/v1/auth/login",
+        json={"correo": "carlos@matika.app", "password": "wrongpassword"},
+    )
+    assert bad_login.status_code == 401
+
+    # Login con mayúsculas en el correo debe funcionar con la contraseña correcta
+    good_login = client.post(
+        "/api/v1/auth/login",
+        json={"correo": "CARLOS@Matika.app", "password": "secret123"},
+    )
+    assert good_login.status_code == 200
+    headers = {"Authorization": f"Bearer {good_login.json()['access_token']}"}
 
     # Consultar temas y progreso inicial
     temas = client.get("/api/v1/temas").json()
